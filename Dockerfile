@@ -1,0 +1,25 @@
+# ---- financial-api ----
+
+# 1) Build: Maven + JDK compile the project into a single runnable jar
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /build
+
+# Dependencies first, so Docker reuses this (slow) layer while only the code changes
+COPY pom.xml .
+RUN mvn -B -q dependency:go-offline
+
+COPY src ./src
+RUN mvn -B -q -DskipTests package
+
+# 2) Run: only a JRE and the jar (much smaller image)
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+
+# Never run as root inside the container
+RUN useradd --system --create-home appuser
+COPY --from=build /build/target/financial-api.jar app.jar
+USER appuser
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]

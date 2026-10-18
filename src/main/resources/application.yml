@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: financial-api
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/financial_api}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+
+  jpa:
+    hibernate:
+      ddl-auto: none          # the schema belongs to Flyway (src/main/resources/db/migration)
+    open-in-view: false       # do not keep the database session open while the JSON is written
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+
+  autoconfigure:
+    # We authenticate with JWT, so Spring's default in-memory user (and the
+    # "Using generated security password" log line) is not wanted
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+
+server:
+  port: ${PORT:8080}
+
+app:
+  jwt:
+    # Required, at least 32 characters. There is no default on purpose: a missing secret must stop the app.
+    secret: ${JWT_SECRET}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:60}
+  admin:
+    # Optional. When both are set, an ADMIN user is created on startup if it does not exist yet
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

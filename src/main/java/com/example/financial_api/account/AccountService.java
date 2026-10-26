@@ -20,11 +20,8 @@ import com.example.financial_api.transaction.dto.TransactionResponse;
 import com.example.financial_api.user.User;
 import com.example.financial_api.user.UserRepository;
 
-// @Transactional = everything inside the method is ONE unit: it all happens, or none of it does.
-// A failure halfway (for example "insufficient funds") undoes every change made so far.
 @Service
 public class AccountService {
-
     private static final int MAX_PAGE_SIZE = 100;
 
     private final AccountRepository accounts;
@@ -68,7 +65,7 @@ public class AccountService {
     @Transactional
     public TransactionResponse withdraw(Long userId, Long accountId, MoneyRequest request) {
         Account account = findOwnedForUpdate(userId, accountId);
-        account.withdraw(request.amount()); // throws INSUFFICIENT_FUNDS: nothing is saved
+        account.withdraw(request.amount());
 
         Transaction transaction = transactions.save(new Transaction(
                 account, TransactionType.WITHDRAWAL, request.amount(), account.getBalance(), request.description(),
@@ -79,9 +76,8 @@ public class AccountService {
     @Transactional(readOnly = true)
     public PageResponse<TransactionResponse> history(
             Long userId, Long accountId, TransactionType type, int page, int size) {
-        findOwned(userId, accountId); // 404 if it is not the user's account
+        findOwned(userId, accountId);
 
-        // Newest first; the id breaks ties between transactions created at the same instant
         Pageable pageable = PageRequest.of(
                 Math.max(page, 0),
                 Math.min(Math.max(size, 1), MAX_PAGE_SIZE),
@@ -94,8 +90,6 @@ public class AccountService {
         return PageResponse.from(result, TransactionResponse::from);
     }
 
-    // ---- used by other services (they run inside their own transaction) ----
-
     public Account findOwned(Long userId, Long accountId) {
         return accounts.findByIdAndOwnerId(accountId, userId).orElseThrow(AccountService::notFound);
     }
@@ -104,7 +98,6 @@ public class AccountService {
         return accounts.findByIdAndOwnerIdForUpdate(accountId, userId).orElseThrow(AccountService::notFound);
     }
 
-    // 404 and not 403: we do not even confirm that someone else's account exists
     private static ResourceNotFoundException notFound() {
         return new ResourceNotFoundException("ACCOUNT_NOT_FOUND", "Account not found");
     }

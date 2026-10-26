@@ -17,11 +17,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-// One line of the account statement. Never updated or deleted: the history only grows.
 @Entity
 @Table(name = "transactions")
 public class Transaction {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -34,11 +32,9 @@ public class Transaction {
     @Column(nullable = false, length = 20)
     private TransactionType type;
 
-    // Always positive: the type says whether it is money in or out
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal amount;
 
-    // The balance right after this transaction, so the statement is easy to audit
     @Column(name = "balance_after", nullable = false, precision = 19, scale = 2)
     private BigDecimal balanceAfter;
 
@@ -52,7 +48,6 @@ public class Transaction {
     private Instant createdAt;
 
     protected Transaction() {
-        // required by JPA
     }
 
     public Transaction(Account account, TransactionType type, BigDecimal amount, BigDecimal balanceAfter,

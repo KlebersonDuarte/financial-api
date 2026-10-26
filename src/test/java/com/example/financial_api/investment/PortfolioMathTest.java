@@ -6,9 +6,7 @@ import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
 
-// Pure unit tests: no Spring, no database, they run in milliseconds.
 class PortfolioMathTest {
-
     @Test
     void totalIsUnitPriceTimesQuantityRoundedToCents() {
         assertThat(PortfolioMath.total(new BigDecimal("35.00"), 10)).isEqualByComparingTo("350.00");
@@ -24,11 +22,9 @@ class PortfolioMathTest {
 
     @Test
     void averagePriceIsWeightedByQuantity() {
-        // (10 x 35.00 + 10 x 40.00) / 20 = 37.50
         assertThat(PortfolioMath.newAveragePrice(10, new BigDecimal("35.0000"), 10, new BigDecimal("40.00")))
                 .isEqualByComparingTo("37.5000");
 
-        // (10 x 35.00 + 5 x 40.00) / 15 = 36.6667 (rounded to 4 places)
         assertThat(PortfolioMath.newAveragePrice(10, new BigDecimal("35.0000"), 5, new BigDecimal("40.00")))
                 .isEqualByComparingTo("36.6667");
     }

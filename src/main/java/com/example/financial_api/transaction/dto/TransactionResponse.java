@@ -14,7 +14,6 @@ public record TransactionResponse(
         String description,
         String assetSymbol,
         Instant createdAt) {
-
     public static TransactionResponse from(Transaction transaction) {
         return new TransactionResponse(
                 transaction.getId(),

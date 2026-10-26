@@ -18,12 +18,9 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-// A buy or sell that was executed. Orders are always executed immediately at the asset's
-// current price (a "market order"), and they are never changed afterwards.
 @Entity
-@Table(name = "orders") // "order" is a reserved word in SQL
+@Table(name = "orders")
 public class InvestmentOrder {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -49,7 +46,6 @@ public class InvestmentOrder {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal total;
 
-    // Only for SELL orders: how much was gained (or lost) compared to the average price paid
     @Column(name = "realized_profit", precision = 19, scale = 2)
     private BigDecimal realizedProfit;
 
@@ -57,7 +53,6 @@ public class InvestmentOrder {
     private Instant createdAt;
 
     protected InvestmentOrder() {
-        // required by JPA
     }
 
     public InvestmentOrder(Account account, Asset asset, OrderType type, long quantity, BigDecimal unitPrice,

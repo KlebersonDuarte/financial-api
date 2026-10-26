@@ -25,14 +25,11 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
-// The user comes from the token (@AuthenticationPrincipal), never from the URL or the body,
-// so nobody can act as someone else by changing a number in the request.
 @RestController
 @RequestMapping("/api/v1/accounts")
 @Tag(name = "Accounts")
 @SecurityRequirement(name = "bearerAuth")
 public class AccountController {
-
     private final AccountService accountService;
 
     public AccountController(AccountService accountService) {

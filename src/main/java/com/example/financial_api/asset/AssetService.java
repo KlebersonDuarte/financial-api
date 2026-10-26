@@ -13,7 +13,6 @@ import com.example.financial_api.exception.ResourceNotFoundException;
 
 @Service
 public class AssetService {
-
     private final AssetRepository assets;
 
     public AssetService(AssetRepository assets) {
@@ -48,7 +47,7 @@ public class AssetService {
     @Transactional
     public AssetResponse updatePrice(String symbol, PriceUpdateRequest request) {
         Asset asset = findBySymbol(symbol);
-        asset.changePrice(request.price()); // saved automatically when the transaction commits
+        asset.changePrice(request.price());
         return AssetResponse.from(asset);
     }
 

@@ -10,10 +10,8 @@ import org.springframework.stereotype.Component;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-// 403: authenticated, but the role is not allowed to do this
 @Component
 public class RestAccessDeniedHandler implements AccessDeniedHandler {
-
     private final ProblemResponseWriter writer;
 
     public RestAccessDeniedHandler(ProblemResponseWriter writer) {

@@ -17,12 +17,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
-// What an account currently holds of one asset: "10 shares of PETR4 bought at an average of 35.00".
-// There is at most ONE row per (account, asset); a position that reaches zero is deleted.
 @Entity
 @Table(name = "positions", uniqueConstraints = @UniqueConstraint(columnNames = { "account_id", "asset_id" }))
 public class Position {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -42,7 +39,6 @@ public class Position {
     private BigDecimal averagePrice;
 
     protected Position() {
-        // required by JPA
     }
 
     public Position(Account account, Asset asset) {
@@ -57,7 +53,6 @@ public class Position {
         this.quantity += amount;
     }
 
-    // Selling does not change the average price: it only reduces how many shares remain
     public void removeShares(long amount) {
         if (amount > quantity) {
             throw new BusinessRuleException(

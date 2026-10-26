@@ -19,14 +19,12 @@ import jakarta.validation.Valid;
 @RequestMapping("/api/v1/auth")
 @Tag(name = "Authentication")
 public class AuthController {
-
     private final AuthService authService;
 
     public AuthController(AuthService authService) {
         this.authService = authService;
     }
 
-    // @Valid runs the annotations of the DTO (@NotBlank, @Email...) before the method body
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(@Valid @RequestBody RegisterRequest request) {

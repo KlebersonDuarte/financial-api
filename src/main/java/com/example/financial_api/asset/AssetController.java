@@ -26,7 +26,6 @@ import jakarta.validation.Valid;
 @Tag(name = "Assets")
 @SecurityRequirement(name = "bearerAuth")
 public class AssetController {
-
     private final AssetService assetService;
 
     public AssetController(AssetService assetService) {
@@ -43,14 +42,12 @@ public class AssetController {
         return assetService.get(symbol);
     }
 
-    // ADMIN only (see SecurityConfig)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AssetResponse create(@Valid @RequestBody AssetRequest request) {
         return assetService.create(request);
     }
 
-    // ADMIN only (see SecurityConfig)
     @PutMapping("/{symbol}/price")
     public AssetResponse updatePrice(@PathVariable String symbol, @Valid @RequestBody PriceUpdateRequest request) {
         return assetService.updatePrice(symbol, request);

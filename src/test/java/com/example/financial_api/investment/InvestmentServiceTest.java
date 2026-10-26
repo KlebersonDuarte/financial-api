@@ -30,11 +30,8 @@ import com.example.financial_api.transaction.TransactionRepository;
 import com.example.financial_api.user.Role;
 import com.example.financial_api.user.User;
 
-// The service is tested ALONE: the repositories are Mockito mocks ("fake" objects whose answers
-// we decide), so the test checks the business rules without any database.
 @ExtendWith(MockitoExtension.class)
 class InvestmentServiceTest {
-
     private static final long USER_ID = 7L;
     private static final long ACCOUNT_ID = 1L;
     private static final long ASSET_ID = 10L;
@@ -59,7 +56,7 @@ class InvestmentServiceTest {
         service = new InvestmentService(accountService, assets, positions, orders, transactions);
 
         account = new Account(new User("Ana", "ana@example.com", "hash", Role.USER), "Main account");
-        ReflectionTestUtils.setField(account, "id", ACCOUNT_ID); // ids are normally set by the database
+        ReflectionTestUtils.setField(account, "id", ACCOUNT_ID);
 
         petr4 = new Asset("PETR4", "Petrobras", new BigDecimal("35.00"));
         ReflectionTestUtils.setField(petr4, "id", ASSET_ID);
@@ -91,7 +88,7 @@ class InvestmentServiceTest {
 
         assertThat(response.total()).isEqualByComparingTo("350.00");
         assertThat(response.balanceAfter()).isEqualByComparingTo("650.00");
-        assertThat(response.symbol()).isEqualTo("PETR4"); // "petr4" was normalized
+        assertThat(response.symbol()).isEqualTo("PETR4");
 
         ArgumentCaptor<Position> saved = ArgumentCaptor.forClass(Position.class);
         verify(positions).save(saved.capture());
@@ -111,7 +108,7 @@ class InvestmentServiceTest {
         service.placeOrder(USER_ID, ACCOUNT_ID, new OrderRequest("PETR4", OrderType.BUY, 10L));
 
         assertThat(owned.getQuantity()).isEqualTo(20);
-        assertThat(owned.getAveragePrice()).isEqualByComparingTo("37.5000"); // (10x35 + 10x40) / 20
+        assertThat(owned.getAveragePrice()).isEqualByComparingTo("37.5000");
         assertThat(account.getBalance()).isEqualByComparingTo("600.00");
     }
 
@@ -140,11 +137,11 @@ class InvestmentServiceTest {
 
         OrderResponse response = service.placeOrder(USER_ID, ACCOUNT_ID, new OrderRequest("PETR4", OrderType.SELL, 4L));
 
-        assertThat(response.total()).isEqualByComparingTo("180.00");          // 4 x 45.00
-        assertThat(response.realizedProfit()).isEqualByComparingTo("40.00");  // 180.00 - 4 x 35.00
+        assertThat(response.total()).isEqualByComparingTo("180.00");
+        assertThat(response.realizedProfit()).isEqualByComparingTo("40.00");
         assertThat(account.getBalance()).isEqualByComparingTo("180.00");
         assertThat(owned.getQuantity()).isEqualTo(6);
-        assertThat(owned.getAveragePrice()).isEqualByComparingTo("35.0000");  // selling keeps the average
+        assertThat(owned.getAveragePrice()).isEqualByComparingTo("35.0000");
         verify(positions).save(owned);
     }
 

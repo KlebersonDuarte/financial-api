@@ -16,7 +16,6 @@ public record OrderResponse(
         BigDecimal realizedProfit,
         BigDecimal balanceAfter,
         Instant createdAt) {
-
     public static OrderResponse from(InvestmentOrder order, BigDecimal balanceAfter) {
         return new OrderResponse(
                 order.getId(),

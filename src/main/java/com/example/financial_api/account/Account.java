@@ -20,12 +20,10 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "accounts")
 public class Account {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Many accounts can belong to one user. LAZY = only loaded when someone asks for it.
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "owner_id")
     private User owner;
@@ -33,7 +31,6 @@ public class Account {
     @Column(nullable = false, length = 100)
     private String name;
 
-    // Money is ALWAYS BigDecimal. double/float cannot represent 0.10 exactly.
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal balance;
 
@@ -41,7 +38,6 @@ public class Account {
     private Instant createdAt;
 
     protected Account() {
-        // required by JPA
     }
 
     public Account(User owner, String name) {
@@ -51,7 +47,6 @@ public class Account {
         this.createdAt = Instant.now();
     }
 
-    // The rules about the balance live HERE, in the entity, so no code path can break them
     public void deposit(BigDecimal amount) {
         requirePositive(amount);
         this.balance = balance.add(amount);

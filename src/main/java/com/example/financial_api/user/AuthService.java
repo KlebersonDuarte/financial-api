@@ -12,16 +12,12 @@ import com.example.financial_api.user.dto.LoginResponse;
 import com.example.financial_api.user.dto.RegisterRequest;
 import com.example.financial_api.user.dto.UserResponse;
 
-// The service layer holds the business rules. Controllers only translate HTTP to method
-// calls; repositories only talk to the database.
 @Service
 public class AuthService {
-
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    // Used when the email does not exist, so that the answer takes as long as a real check
     private final String dummyHash;
 
     public AuthService(UserRepository users, PasswordEncoder passwordEncoder, JwtService jwtService) {
@@ -48,7 +44,7 @@ public class AuthService {
         User user = users.findByEmail(normalize(request.email())).orElse(null);
 
         if (user == null) {
-            passwordEncoder.matches(request.password(), dummyHash); // burn the same time as a real check
+            passwordEncoder.matches(request.password(), dummyHash);
             throw new InvalidCredentialsException();
         }
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {

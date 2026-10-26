@@ -11,11 +11,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-// An entity is a class that JPA/Hibernate maps to a table. Each field is a column.
 @Entity
-@Table(name = "users") // "user" is a reserved word in PostgreSQL
+@Table(name = "users")
 public class User {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -26,7 +24,6 @@ public class User {
     @Column(nullable = false, unique = true, length = 255)
     private String email;
 
-    // Only the BCrypt hash is stored, never the password
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
 
@@ -38,7 +35,6 @@ public class User {
     private Instant createdAt;
 
     protected User() {
-        // required by JPA
     }
 
     public User(String name, String email, String passwordHash, Role role) {

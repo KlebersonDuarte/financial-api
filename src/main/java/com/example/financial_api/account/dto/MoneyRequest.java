@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-// Body of both deposits and withdrawals
 public record MoneyRequest(
 
         @NotNull

@@ -22,7 +22,6 @@ import com.example.financial_api.transaction.TransactionType;
 
 @Service
 public class InvestmentService {
-
     private final AccountService accountService;
     private final AssetRepository assets;
     private final PositionRepository positions;
@@ -42,11 +41,8 @@ public class InvestmentService {
         this.transactions = transactions;
     }
 
-    // Everything below happens in ONE database transaction: the cash, the position, the order
-    // and the statement line are saved together, or (on any error) none of them is.
     @Transactional
     public OrderResponse placeOrder(Long userId, Long accountId, OrderRequest request) {
-        // Locks the account row, so two simultaneous orders cannot spend the same money twice
         Account account = accountService.findOwnedForUpdate(userId, accountId);
 
         String symbol = request.symbol().trim().toUpperCase();
@@ -63,7 +59,7 @@ public class InvestmentService {
     }
 
     private OrderResponse buy(Account account, Asset asset, long quantity, BigDecimal unitPrice, BigDecimal total) {
-        account.withdraw(total); // INSUFFICIENT_FUNDS if the balance is not enough
+        account.withdraw(total);
 
         Position position = positions.findByAccountIdAndAssetId(account.getId(), asset.getId())
                 .orElseGet(() -> new Position(account, asset));
@@ -90,13 +86,12 @@ public class InvestmentService {
                     "You own " + position.getQuantity() + " shares of " + asset.getSymbol() + ", tried to sell " + quantity);
         }
 
-        // Gain or loss = what we receive now - what those shares cost on average
         BigDecimal cost = PortfolioMath.total(position.getAveragePrice(), quantity);
         BigDecimal realizedProfit = PortfolioMath.profit(total, cost);
 
         position.removeShares(quantity);
         if (position.getQuantity() == 0) {
-            positions.delete(position); // nothing left: the position disappears
+            positions.delete(position);
         } else {
             positions.save(position);
         }

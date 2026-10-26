@@ -13,7 +13,6 @@ import com.example.financial_api.user.Role;
 import com.example.financial_api.user.User;
 
 class AccountTest {
-
     private Account account;
 
     @BeforeEach
@@ -58,7 +57,7 @@ class AccountTest {
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("Insufficient funds");
 
-        assertThat(account.getBalance()).isEqualByComparingTo("100.00"); // untouched
+        assertThat(account.getBalance()).isEqualByComparingTo("100.00");
     }
 
     @Test
@@ -71,7 +70,6 @@ class AccountTest {
 
     @Test
     void decimalsAreExact() {
-        // 0.1 + 0.2 is 0.30000000000000004 with double. With BigDecimal it is exactly 0.30.
         account.deposit(new BigDecimal("0.10"));
         account.deposit(new BigDecimal("0.20"));
 

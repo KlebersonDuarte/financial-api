@@ -21,14 +21,10 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-// Starts the WHOLE application (controllers, security, JPA, validation) with an in-memory
-// H2 database and talks to it through HTTP-like requests. Each test registers its own users
-// with unique emails and its own asset symbols, so tests do not interfere with each other.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class FinancialApiIntegrationTest {
-
     private static final String PASSWORD = "Senha1234";
 
     @Autowired
@@ -36,8 +32,6 @@ class FinancialApiIntegrationTest {
 
     @Autowired
     private ObjectMapper objectMapper;
-
-    // ---------------------------------------------------------------- helpers
 
     private JsonNode call(MockHttpServletRequestBuilder request, String token, Object body, int expectedStatus)
             throws Exception {
@@ -87,7 +81,7 @@ class FinancialApiIntegrationTest {
     }
 
     private String adminToken() throws Exception {
-        return login("admin@example.com", "Admin1234"); // created by AdminSeeder from application-test.yml
+        return login("admin@example.com", "Admin1234");
     }
 
     private long createAccount(String token) throws Exception {
@@ -116,8 +110,6 @@ class FinancialApiIntegrationTest {
         assertThat(node.decimalValue()).isEqualByComparingTo(expected);
     }
 
-    // ------------------------------------------------------------------ tests
-
     @Test
     void healthAndApiDocsArePublic() throws Exception {
         assertThat(get("/api/v1/health", null, 200).get("status").asText()).isEqualTo("UP");
@@ -138,9 +130,9 @@ class FinancialApiIntegrationTest {
 
         JsonNode created = post("/api/v1/auth/register", null,
                 Map.of("name", "Ana Lima", "email", email.toUpperCase(), "password", PASSWORD), 201);
-        assertThat(created.get("email").asText()).isEqualTo(email); // stored in lower case
+        assertThat(created.get("email").asText()).isEqualTo(email);
         assertThat(created.get("role").asText()).isEqualTo("USER");
-        assertThat(created.has("passwordHash")).isFalse(); // the hash never leaves the API
+        assertThat(created.has("passwordHash")).isFalse();
         assertThat(created.has("password")).isFalse();
 
         JsonNode loggedIn = post("/api/v1/auth/login", null, Map.of("email", email, "password", PASSWORD), 200);
@@ -171,7 +163,7 @@ class FinancialApiIntegrationTest {
         assertThat(invalid.get("errors").has("name")).isTrue();
         assertThat(invalid.get("errors").has("email")).isTrue();
 
-        post("/api/v1/auth/register", null, Map.of("name", "Ana"), 400); // missing fields
+        post("/api/v1/auth/register", null, Map.of("name", "Ana"), 400);
     }
 
     @Test
@@ -202,7 +194,6 @@ class FinancialApiIntegrationTest {
 
         assertMoney(get("/api/v1/accounts/" + accountId, token, 200).get("balance"), "800.25");
 
-        // The statement: newest first, filterable and paginated
         JsonNode statement = get("/api/v1/accounts/" + accountId + "/transactions", token, 200);
         assertThat(statement.get("totalElements").asInt()).isEqualTo(2);
         assertThat(statement.get("content").get(0).get("type").asText()).isEqualTo("WITHDRAWAL");
@@ -227,9 +218,9 @@ class FinancialApiIntegrationTest {
                 Map.of("amount", new BigDecimal("100.01")), 422);
         assertThat(rejected.get("code").asText()).isEqualTo("INSUFFICIENT_FUNDS");
 
-        assertMoney(get("/api/v1/accounts/" + accountId, token, 200).get("balance"), "100.00"); // unchanged
+        assertMoney(get("/api/v1/accounts/" + accountId, token, 200).get("balance"), "100.00");
         assertThat(get("/api/v1/accounts/" + accountId + "/transactions", token, 200).get("totalElements").asInt())
-                .isEqualTo(1); // the failed attempt left no trace
+                .isEqualTo(1);
     }
 
     @Test
@@ -240,9 +231,9 @@ class FinancialApiIntegrationTest {
 
         post(url, token, Map.of("amount", new BigDecimal("-10")), 400);
         post(url, token, Map.of("amount", BigDecimal.ZERO), 400);
-        post(url, token, Map.of("amount", new BigDecimal("10.123")), 400); // 3 decimal places
+        post(url, token, Map.of("amount", new BigDecimal("10.123")), 400);
         post(url, token, Map.of("description", "no amount"), 400);
-        post("/api/v1/accounts/abc/deposits", token, Map.of("amount", BigDecimal.TEN), 400); // not a number
+        post("/api/v1/accounts/abc/deposits", token, Map.of("amount", BigDecimal.TEN), 400);
 
         assertMoney(get("/api/v1/accounts/" + accountId, token, 200).get("balance"), "0.00");
     }
@@ -254,7 +245,6 @@ class FinancialApiIntegrationTest {
         long anaAccount = createAccount(ana);
         deposit(ana, anaAccount, "500.00");
 
-        // 404 (not 403): Bruno cannot even find out that the account exists
         get("/api/v1/accounts/" + anaAccount, bruno, 404);
         get("/api/v1/accounts/" + anaAccount + "/transactions", bruno, 404);
         get("/api/v1/accounts/" + anaAccount + "/portfolio", bruno, 404);
@@ -281,7 +271,6 @@ class FinancialApiIntegrationTest {
 
         post("/api/v1/assets", admin, body, 409);
 
-        // Any logged user can read, case-insensitively
         assertMoney(get("/api/v1/assets/" + symbol.toLowerCase(), user, 200).get("price"), "12.34");
         assertThat(get("/api/v1/assets?search=" + symbol.substring(0, 6), user, 200).size()).isEqualTo(1);
 
@@ -304,7 +293,6 @@ class FinancialApiIntegrationTest {
         deposit(token, accountId, "10000.00");
         String portfolioUrl = "/api/v1/accounts/" + accountId + "/portfolio";
 
-        // Buy 10 at 35.00 -> 350.00 leaves the cash
         JsonNode firstBuy = order(token, accountId, symbol.toLowerCase(), "BUY", 10, 201);
         assertMoney(firstBuy.get("total"), "350.00");
         assertMoney(firstBuy.get("balanceAfter"), "9650.00");
@@ -316,45 +304,39 @@ class FinancialApiIntegrationTest {
         assertMoney(position.get("averagePrice"), "35.00");
         assertMoney(position.get("profitLoss"), "0.00");
 
-        // The price rises to 40.00: unrealized profit of 10 x 5.00
         setPrice(admin, symbol, "40.00");
         portfolio = get(portfolioUrl, token, 200);
         assertMoney(portfolio.get("positions").get(0).get("marketValue"), "400.00");
         assertMoney(portfolio.get("positions").get(0).get("profitLoss"), "50.00");
         assertMoney(portfolio.get("positions").get(0).get("profitLossPercent"), "14.29");
-        assertMoney(portfolio.get("totalEquity"), "10050.00"); // 9650.00 cash + 400.00 in shares
+        assertMoney(portfolio.get("totalEquity"), "10050.00");
 
-        // Buy 10 more at 40.00: the average becomes (350 + 400) / 20 = 37.50
         order(token, accountId, symbol, "BUY", 10, 201);
         portfolio = get(portfolioUrl, token, 200);
         assertThat(portfolio.get("positions").get(0).get("quantity").asInt()).isEqualTo(20);
         assertMoney(portfolio.get("positions").get(0).get("averagePrice"), "37.50");
         assertMoney(portfolio.get("cashBalance"), "9250.00");
 
-        // Sell 5 at 45.00: receives 225.00; realized profit = 225.00 - 5 x 37.50 = 37.50
         setPrice(admin, symbol, "45.00");
         JsonNode sale = order(token, accountId, symbol, "SELL", 5, 201);
         assertMoney(sale.get("total"), "225.00");
         assertMoney(sale.get("realizedProfit"), "37.50");
         assertMoney(sale.get("balanceAfter"), "9475.00");
 
-        // Rules
         assertThat(order(token, accountId, symbol, "SELL", 100, 422).get("code").asText()).isEqualTo("INSUFFICIENT_POSITION");
         assertThat(order(token, accountId, "NOSUCHSYM", "BUY", 1, 404).get("code").asText()).isEqualTo("ASSET_NOT_FOUND");
         assertThat(order(token, accountId, symbol, "BUY", 1_000_000, 422).get("code").asText()).isEqualTo("INSUFFICIENT_FUNDS");
         post("/api/v1/accounts/" + accountId + "/orders", token,
-                Map.of("symbol", symbol, "type", "HOLD", "quantity", 1), 400); // not BUY or SELL
-        order(token, accountId, symbol, "BUY", 0, 400); // quantity must be at least 1
+                Map.of("symbol", symbol, "type", "HOLD", "quantity", 1), 400);
+        order(token, accountId, symbol, "BUY", 0, 400);
 
-        // Sell the rest: the position disappears and the cash is credited
         JsonNode lastSale = order(token, accountId, symbol, "SELL", 15, 201);
-        assertMoney(lastSale.get("realizedProfit"), "112.50"); // 675.00 - 15 x 37.50
+        assertMoney(lastSale.get("realizedProfit"), "112.50");
         portfolio = get(portfolioUrl, token, 200);
         assertThat(portfolio.get("positions").size()).isEqualTo(0);
         assertMoney(portfolio.get("cashBalance"), "10150.00");
         assertMoney(portfolio.get("totalEquity"), "10150.00");
 
-        // The statement recorded every movement: 1 deposit, 2 buys and 2 sells
         JsonNode statement = get("/api/v1/accounts/" + accountId + "/transactions?size=100", token, 200);
         assertThat(statement.get("totalElements").asInt()).isEqualTo(5);
         assertThat(get("/api/v1/accounts/" + accountId + "/transactions?type=BUY", token, 200).get("totalElements").asInt()).isEqualTo(2);

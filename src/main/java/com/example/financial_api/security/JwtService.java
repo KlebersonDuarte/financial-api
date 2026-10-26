@@ -17,11 +17,8 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
-// Creates and reads JWTs. A JWT is a signed piece of text that says "this is user 7, role USER,
-// valid until 15:00". Anyone can read it, but only whoever has the secret can create a valid one.
 @Service
 public class JwtService {
-
     private final SecretKey key;
     private final long expirationMinutes;
 
@@ -48,7 +45,6 @@ public class JwtService {
                 .compact();
     }
 
-    // Throws a JwtException when the token is expired, tampered with or malformed
     public AuthenticatedUser parse(String token) {
         Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
         return new AuthenticatedUser(

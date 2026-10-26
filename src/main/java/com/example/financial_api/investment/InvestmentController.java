@@ -24,7 +24,6 @@ import jakarta.validation.Valid;
 @Tag(name = "Investments")
 @SecurityRequirement(name = "bearerAuth")
 public class InvestmentController {
-
     private final InvestmentService investmentService;
 
     public InvestmentController(InvestmentService investmentService) {

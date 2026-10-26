@@ -15,12 +15,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-// Runs on every request, before the controllers. If the request carries a valid
-// "Authorization: Bearer <token>" header, it marks the request as authenticated.
-// It never rejects anything itself: if there is no valid token the request simply stays
-// anonymous, and the access rules in SecurityConfig decide whether that is allowed.
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
-
     private static final String BEARER = "Bearer ";
 
     private final JwtService jwtService;
@@ -41,7 +36,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         user, null, List.of(new SimpleGrantedAuthority("ROLE_" + user.role().name())));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             } catch (JwtException | IllegalArgumentException ex) {
-                SecurityContextHolder.clearContext(); // invalid token: stay anonymous
+                SecurityContextHolder.clearContext();
             }
         }
 

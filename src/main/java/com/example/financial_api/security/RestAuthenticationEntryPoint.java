@@ -10,10 +10,8 @@ import org.springframework.stereotype.Component;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-// 401: no token, or an invalid/expired one, on a route that needs authentication
 @Component
 public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
-
     private final ProblemResponseWriter writer;
 
     public RestAuthenticationEntryPoint(ProblemResponseWriter writer) {

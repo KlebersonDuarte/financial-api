@@ -16,14 +16,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 @Tag(name = "Users")
 @SecurityRequirement(name = "bearerAuth")
 public class UserController {
-
     private final UserService userService;
 
     public UserController(UserService userService) {
         this.userService = userService;
     }
 
-    // @AuthenticationPrincipal hands us the user that the JWT filter authenticated
     @GetMapping("/me")
     public UserResponse me(@AuthenticationPrincipal AuthenticatedUser user) {
         return userService.getProfile(user.id());

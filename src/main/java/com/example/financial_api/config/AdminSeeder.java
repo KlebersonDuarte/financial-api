@@ -12,11 +12,8 @@ import com.example.financial_api.user.Role;
 import com.example.financial_api.user.User;
 import com.example.financial_api.user.UserRepository;
 
-// Anyone can register, but only as a USER. This is how the first ADMIN comes to exist:
-// set ADMIN_EMAIL and ADMIN_PASSWORD and the user is created on startup (once).
 @Component
 public class AdminSeeder implements ApplicationRunner {
-
     private static final Logger log = LoggerFactory.getLogger(AdminSeeder.class);
 
     private final UserRepository users;

@@ -5,9 +5,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-// A DTO (data transfer object) is the shape of what comes in or goes out of the API.
-// It is separate from the entity so the API never exposes (or accepts) fields by accident,
-// such as the password hash or the role.
 public record RegisterRequest(
 
         @NotBlank @Size(min = 2, max = 100)

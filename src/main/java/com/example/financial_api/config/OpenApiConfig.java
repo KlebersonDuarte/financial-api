@@ -7,8 +7,6 @@ import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 
-// Configures the Swagger UI (http://localhost:8080/swagger-ui.html): title and the
-// "Authorize" button where you paste the token you got from /auth/login.
 @Configuration
 @OpenAPIDefinition(info = @Info(
         title = "Financial API",

@@ -12,11 +12,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.http.HttpServletResponse;
 
-// Errors raised by Spring Security happen before the controllers, so @RestControllerAdvice
-// cannot see them. This writes the same JSON error shape by hand.
 @Component
 public class ProblemResponseWriter {
-
     private final ObjectMapper objectMapper;
 
     public ProblemResponseWriter(ObjectMapper objectMapper) {

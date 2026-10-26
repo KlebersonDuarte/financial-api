@@ -8,7 +8,6 @@ import com.example.financial_api.user.dto.UserResponse;
 
 @Service
 public class UserService {
-
     private final UserRepository users;
 
     public UserService(UserRepository users) {

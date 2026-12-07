@@ -51,7 +51,7 @@ Generate a `JWT_SECRET` (at least 32 characters) with `openssl rand -hex 32` or 
 
 ### From IntelliJ / the terminal (database in Docker)
 
-Requires JDK 21 and Maven (or the Maven wrapper of your IDE project).
+Requires JDK 21. Maven itself is optional: the repository ships the Maven Wrapper (`./mvnw`, or `mvnw.cmd` on Windows), which downloads the right Maven version on first use.
 
 ```bash
 docker compose up -d db          # PostgreSQL on localhost:5433
@@ -68,7 +68,7 @@ ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=Admin1234
 ```
 
-or from the terminal: `mvn spring-boot:run` with the same variables exported.
+or from the terminal: `./mvnw spring-boot:run` with the same variables exported.
 
 Spring does not read `.env` files by itself: with Docker Compose the `.env` is read by Compose, and when you run from the IDE you set the variables as above.
 
@@ -167,7 +167,7 @@ src/test/          # unit tests (math, entity, service) and integration tests
 ## Tests
 
 ```bash
-mvn verify
+./mvnw verify
 ```
 
 - **Unit tests**: `PortfolioMath` (pure arithmetic), `Account` (balance rules), `InvestmentService` (with Mockito).
@@ -179,7 +179,7 @@ They need no Docker and no database. CI also runs a smoke test against the real 
 
 | Workflow                                       | Trigger            | What it does                                                                     |
 | ---------------------------------------------- | ------------------ | -------------------------------------------------------------------------------- |
-| [`ci.yml`](.github/workflows/ci.yml)           | push, pull request | `mvn verify`, then builds the Docker stack and runs the smoke test on PostgreSQL |
+| [`ci.yml`](.github/workflows/ci.yml)           | push, pull request | `./mvnw verify`, then builds the Docker stack and runs the smoke test on PostgreSQL |
 | [`release.yml`](.github/workflows/release.yml) | tag `v*`           | Runs CI, publishes the image to GitHub Container Registry, creates a Release     |
 
 ## Configuration

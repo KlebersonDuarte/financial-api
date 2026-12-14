@@ -1,7 +1,7 @@
 # ---- financial-api ----
 
 # 1) Build: Maven + JDK compile the project into a single runnable jar
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /build
 
 # Dependencies first, so Docker reuses this (slow) layer while only the code changes

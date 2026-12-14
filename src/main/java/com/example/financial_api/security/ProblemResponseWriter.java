@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 
 import com.example.financial_api.exception.GlobalExceptionHandler;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.http.HttpServletResponse;
 

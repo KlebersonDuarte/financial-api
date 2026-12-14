@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/KlebersonDuarte/financial-api/actions/workflows/ci.yml/badge.svg)](https://github.com/KlebersonDuarte/financial-api/actions/workflows/ci.yml)
 
-A REST API for a **simulated financial wallet**, built with **Java 21 and Spring Boot**. Users register, open accounts, deposit and withdraw money, and buy and sell fictional assets, with a portfolio that shows average price, market value and profit or loss. No real money is involved.
+A REST API for a **simulated financial wallet**, built with **Java 25 and Spring Boot**. Users register, open accounts, deposit and withdraw money, and buy and sell fictional assets, with a portfolio that shows average price, market value and profit or loss. No real money is involved.
 
 It focuses on what makes a backend trustworthy: authentication and authorization, money handled with `BigDecimal`, database transactions, concurrency safety, validation and consistent errors.
 
@@ -21,8 +21,8 @@ It focuses on what makes a backend trustworthy: authentication and authorization
 
 | Area            | Technology                                                    |
 | --------------- | ------------------------------------------------------------- |
-| Language        | Java 21                                                       |
-| Framework       | Spring Boot 3.5 (Web, Data JPA, Security, Validation)         |
+| Language        | Java 25                                                       |
+| Framework       | Spring Boot 4.2 (Web MVC, Data JPA, Security, Validation)     |
 | Database        | PostgreSQL 16, schema managed by Flyway migrations            |
 | Auth            | Spring Security + JWT ([jjwt](https://github.com/jwtk/jjwt)), BCrypt |
 | Docs            | springdoc-openapi (Swagger UI)                                |
@@ -51,7 +51,7 @@ Generate a `JWT_SECRET` (at least 32 characters) with `openssl rand -hex 32` or 
 
 ### From IntelliJ / the terminal (database in Docker)
 
-Requires JDK 21. Maven itself is optional: the repository ships the Maven Wrapper (`./mvnw`, or `mvnw.cmd` on Windows), which downloads the right Maven version on first use.
+Requires JDK 25. Maven itself is optional: the repository ships the Maven Wrapper (`./mvnw`, or `mvnw.cmd` on Windows), which downloads the right Maven version on first use.
 
 ```bash
 docker compose up -d db          # PostgreSQL on localhost:5433

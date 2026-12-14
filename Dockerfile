@@ -12,7 +12,7 @@ COPY src ./src
 RUN mvn -B -q -DskipTests package
 
 # 2) Run: only a JRE and the jar (much smaller image)
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 
 # Never run as root inside the container
